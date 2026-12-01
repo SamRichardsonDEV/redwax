@@ -222,6 +222,18 @@ class WorktreeSnapshotTests(RepositoryTest):
 
 
 class InputInspectionTests(RepositoryTest):
+    def test_reviewed_screenshot_requires_exact_path_and_contents(self) -> None:
+        path = "docs/images/redwax-playlist.png"
+        data = (ROOT / path).read_bytes()
+        for name, content, expected in (
+            (path, data, 0),
+            (path, data + b"\0", 1),
+            ("docs/images/copy.png", data, 1),
+        ):
+            with self.subTest(path=name, size=len(content)), contextlib.redirect_stderr(io.StringIO()):
+                entry = ("100644", self.hash_blob(content), name)
+                self.assertEqual(CHECK_PRIVATE.inspect_entries([entry], [], "index"), expected)
+
     def test_unscannable_entry_types_and_contents_are_findings(self) -> None:
         link = self.hash_blob(b"target")
         binary = self.hash_blob(b"a\0b")

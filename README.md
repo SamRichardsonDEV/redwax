@@ -1,5 +1,7 @@
 # redwax
 
+![redwax playing Journey from a rock playlist, with album art and upcoming tracks](docs/images/redwax-playlist.png)
+
 A terminal YouTube Music player in Rust, with browser login, playlists,
 search, a queue, album art, synced lyrics and an eighteen-band equaliser.
 Playback uses mpv. Premium accounts can request higher-quality audio when
