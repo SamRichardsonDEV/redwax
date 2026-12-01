@@ -20,6 +20,7 @@ from urllib.parse import unquote
 REPO = Path(__file__).resolve().parent.parent
 MIN_GITLEAKS = (8, 30, 1)
 MAX_BLOB = 8 * 1024 * 1024
+README_SCREENSHOT_SHA256 = "ef68f3eedfcf514ccb871c1aa5169dea35c9a303437a199c06f90ed53a9fe6df"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 HOME_PATH = re.compile(r"(?:/home/|/Users/|[A-Za-z]:\\Users\\)([A-Za-z0-9_.-]+)")
 MACHINE_PATH = re.compile(
@@ -248,6 +249,11 @@ def inspect_regular_data(
     if len(data) > MAX_BLOB:
         report(path, 1, "oversized-file-needs-review", scope)
         return findings + 1
+    if path == "docs/images/redwax-playlist.png":
+        if hashlib.sha256(data).hexdigest() == README_SCREENSHOT_SHA256:
+            return 0
+        report(path, 1, "changed-screenshot-needs-review", scope)
+        return 1
     try:
         text = data.decode("utf-8")
         if "\0" in text:
